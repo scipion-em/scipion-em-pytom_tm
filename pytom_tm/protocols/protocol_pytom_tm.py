@@ -121,7 +121,7 @@ class ProtPytomTemplateMatching(ProtPytomBase):
                        label='Reference mask')
 
         group.addParam('non_spherical_mask', BooleanParam,
-                       label='Is it a spherical mask?',
+                       label='Is it a non-spherical mask?',
                        default=False,
                        help="Flag to set when the mask is not spherical. It adds the required "
                             "computations for non-spherical masks and roughly doubles computation time."
@@ -359,7 +359,6 @@ class ProtPytomTemplateMatching(ProtPytomBase):
     def convertInputStep(self, tsId: str):
         logger.info(cyanStr(f'tsId = {tsId}: converting the inputs...'))
 
-
         try:
 
             self.make_dirs(tsId)
@@ -572,7 +571,7 @@ class ProtPytomTemplateMatching(ProtPytomBase):
         else:
             low_pass = self.low_pass.get()
             x, y, z, _ = MRCImageReader.getDimensions(self.getReferenceFileName())
-            particle_diameter = max(x, y, z)
+            particle_diameter = max(x, y, z) * self.samplingRate #particle diameter in A
             max_res = max(
                 2 * self.samplingRate, low_pass if low_pass is not None else 0
             )
@@ -652,7 +651,7 @@ class ProtPytomTemplateMatching(ProtPytomBase):
             cmd.append(f'--defocus-handedness {self.defocus_handedness.get()}')
 
         if self.spectral_whitening.get():
-            cmd.append(f'--spectral-withening')
+            cmd.append(f'--spectral-whitening')
 
         if self.random_phase_correction.get():
             cmd.append('--random-phase-correction')
