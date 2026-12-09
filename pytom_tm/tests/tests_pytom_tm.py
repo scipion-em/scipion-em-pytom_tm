@@ -245,7 +245,9 @@ class TestPytomTM(TestBaseCentralizedLayer):
                                        volume_split='1 2 1',
                                        angular_search =30,
                                        z_axis_rotational_symmetry = 6,
-                                       tomoMasks = self.setTomoMasksBin8)
+                                       tomoMasks = self.setTomoMasksBin8,
+                                       high_pass = 500
+                                       )
 
         objLabel = f'ts {tsSetMsg}, ctf {ctfSetMsg}'
         protPytomTM.setObjLabel(objLabel)
