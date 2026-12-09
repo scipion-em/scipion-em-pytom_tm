@@ -1,3 +1,6 @@
+v3.0.6 :
+- hotfix - bad argparse of --spectral-whitening.
+- correct 'angular search' converting particle diameter from pixels to A.
 v3.0.5: replace the call to tomo utils getCommonTsAndCtfElements by the new getPresentAcqOrdersTsAndCtf.
 v3.0.4: hotfix - bad import in constants.
 v3.0.3: fix the angles convention in the angular part of the extracted coordinates.

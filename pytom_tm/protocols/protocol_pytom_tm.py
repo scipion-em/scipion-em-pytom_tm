@@ -121,7 +121,7 @@ class ProtPytomTemplateMatching(ProtPytomBase):
                        label='Reference mask')
 
         group.addParam('non_spherical_mask', BooleanParam,
-                       label='Is it a spherical mask?',
+                       label='Is it a non-spherical mask?',
                        default=False,
                        help="Flag to set when the mask is not spherical. It adds the required "
                             "computations for non-spherical masks and roughly doubles computation time."
@@ -359,7 +359,6 @@ class ProtPytomTemplateMatching(ProtPytomBase):
     def convertInputStep(self, tsId: str):
         logger.info(cyanStr(f'tsId = {tsId}: converting the inputs...'))
 
-
         try:
 
             self.make_dirs(tsId)
@@ -572,7 +571,7 @@ class ProtPytomTemplateMatching(ProtPytomBase):
         else:
             low_pass = self.low_pass.get()
             x, y, z, _ = MRCImageReader.getDimensions(self.getReferenceFileName())
-            particle_diameter = max(x, y, z)
+            particle_diameter = max(x, y, z) * self.samplingRate #particle diameter in A
             max_res = max(
                 2 * self.samplingRate, low_pass if low_pass is not None else 0
             )
@@ -592,8 +591,8 @@ class ProtPytomTemplateMatching(ProtPytomBase):
         ts = self.tsDict[tsId]
         acquisition = ts.getAcquisition()
 
-        # ctf = self.ctfDict[tsId]
-        # phaseShift = ctf.getPhaseShift()
+        #ctf = self.ctfDict[tsId]
+        #phaseShift = ctf.getPhaseShift()
 
         tomo = self.tomoDict[tsId]
         ctfCorrected = tomo.ctfCorrected()
@@ -634,16 +633,15 @@ class ProtPytomTemplateMatching(ProtPytomBase):
 
         if self.per_tilt_weighting.get():
             cmd.append('--per-tilt-weighting')
-        # TODO
-        # if lpf:
-        #     cmd.append(f'--low-pass {lpf:.2f}')
-        #
-        # if hpf:
-        #     cmd.append(f'--high-pass {hpf:.2f}')
 
-        # TODO
-        # if phaseShift:
-        #     cmd.append(f'--phase-shift {phaseShift}')
+        if lpf:
+            cmd.append(f'--low-pass {lpf:.2f}')
+
+        if hpf:
+            cmd.append(f'--high-pass {hpf:.2f}')
+
+        #if phaseShift:
+        #    cmd.append(f'--phase-shift {phaseShift}')
 
         if ctfCorrected:
             cmd.append('--tomogram-ctf-model phase-flip')
@@ -652,7 +650,7 @@ class ProtPytomTemplateMatching(ProtPytomBase):
             cmd.append(f'--defocus-handedness {self.defocus_handedness.get()}')
 
         if self.spectral_whitening.get():
-            cmd.append(f'--spectral-withening')
+            cmd.append(f'--spectral-whitening')
 
         if self.random_phase_correction.get():
             cmd.append('--random-phase-correction')
