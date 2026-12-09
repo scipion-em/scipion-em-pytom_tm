@@ -591,8 +591,8 @@ class ProtPytomTemplateMatching(ProtPytomBase):
         ts = self.tsDict[tsId]
         acquisition = ts.getAcquisition()
 
-        # ctf = self.ctfDict[tsId]
-        # phaseShift = ctf.getPhaseShift()
+        ctf = self.ctfDict[tsId]
+        phaseShift = ctf.getPhaseShift()
 
         tomo = self.tomoDict[tsId]
         ctfCorrected = tomo.ctfCorrected()
@@ -633,16 +633,15 @@ class ProtPytomTemplateMatching(ProtPytomBase):
 
         if self.per_tilt_weighting.get():
             cmd.append('--per-tilt-weighting')
-        # TODO
-        # if lpf:
-        #     cmd.append(f'--low-pass {lpf:.2f}')
-        #
-        # if hpf:
-        #     cmd.append(f'--high-pass {hpf:.2f}')
 
-        # TODO
-        # if phaseShift:
-        #     cmd.append(f'--phase-shift {phaseShift}')
+        if lpf:
+            cmd.append(f'--low-pass {lpf:.2f}')
+
+        if hpf:
+            cmd.append(f'--high-pass {hpf:.2f}')
+
+        if phaseShift:
+            cmd.append(f'--phase-shift {phaseShift}')
 
         if ctfCorrected:
             cmd.append('--tomogram-ctf-model phase-flip')
